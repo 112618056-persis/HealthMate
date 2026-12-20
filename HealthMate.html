@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HealthMate</title>
+<meta name="claude:search" content="HealthMate is a personal health app with five tools: a test report analyser that tracks progress over time, a symptom checker with urgency advice, Max the AI health chat assistant, blood pressure, heart rate and step tracking, and a food and nutrition coach. Calm teal design. Similar to a symptom checker or health tracker app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#F1F6F4;--surface:#FFF;--ink:#10302F;--muted:#4A6664;--teal:#1B7F79;--soft:#D5E8E3;--pulse:#D64550;--line:#C6DAD5;--on:#FFF;--good:#17724B;--warn:#8A5A00;--bad:#B3261E;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1D1D;--surface:#132A29;--ink:#E6F2EF;--muted:#9DB8B4;--teal:#4FC1B8;--soft:#1C3836;--pulse:#FF6B76;--line:#27433F;--on:#08201F;--good:#6FDCA0;--warn:#F2C15E;--bad:#FF8F88;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1D1D;--surface:#132A29;--ink:#E6F2EF;--muted:#9DB8B4;--teal:#4FC1B8;--soft:#1C3836;--pulse:#FF6B76;--line:#27433F;--on:#08201F;--good:#6FDCA0;--warn:#F2C15E;--bad:#FF8F88;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 1.1rem}
+.top{padding:1.5rem 0 .75rem}
+.top h1{font-size:2.3rem;letter-spacing:-.02em}
+.top h1 span{color:var(--pulse)}
+.top p{margin:.3rem 0 0;color:var(--muted)}
+.tabs{display:flex;gap:.4rem;overflow-x:auto;padding:.5rem 0 .75rem;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;font:700 .95rem "Atkinson Hyperlegible",sans-serif;padding:.65rem 1rem;min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--teal);color:var(--on);border-color:var(--teal)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pane{padding:1.5rem 0 2rem}
+.pane h2{font-size:1.7rem;margin-bottom:.4rem}
+.lede{color:var(--muted);margin:0 0 1.2rem;max-width:38rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin-bottom:1rem}
+.card h3{font-size:1.2rem;margin-bottom:.6rem}
+label{display:block;font-weight:700;font-size:.95rem;margin:.7rem 0 .25rem}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+.grid{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.btn{font:700 1rem "Atkinson Hyperlegible",sans-serif;background:var(--teal);color:var(--on);border:0;border-radius:10px;padding:.7rem 1.2rem;min-height:46px;cursor:pointer;margin-top:.9rem}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.6}
+.out{white-space:pre-wrap;margin-top:1rem;line-height:1.6}
+.out:empty{display:none}
+.badge{display:inline-block;font-weight:700;font-size:.9rem;padding:.15rem .65rem;border-radius:99px;border:1px solid currentColor}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.item{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.7rem 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item small{color:var(--muted);display:block}
+.chat{display:flex;flex-direction:column;gap:.6rem;max-height:52vh;overflow-y:auto;margin-bottom:.8rem}
+.msg{padding:.65rem .9rem;border-radius:14px;max-width:90%;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--teal);color:var(--on)}
+.msg.m{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.row{display:flex;gap:.5rem}.row input{flex:1}.row .btn{margin:0}
+.big{font:700 3rem "Bricolage Grotesque",sans-serif;line-height:1}
+.bar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:.6rem 0}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s}
+.tap{width:100%;min-height:96px;font-size:1.3rem;background:var(--pulse);color:#fff}
+.note{color:var(--muted);font-size:.92rem;margin:.6rem 0 0}
+.sos{background:var(--surface);border-left:6px solid var(--pulse);border-radius:10px;padding:.7rem 1rem;font-size:.95rem;margin:1rem 0 0}
+footer{padding:1rem 0 2.5rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1fr 130px;gap:1rem;align-items:center;background:linear-gradient(135deg,var(--soft),transparent 75%);border-radius:0 0 22px 22px;padding:1.5rem 1rem 1rem}
+.hero .sos{grid-column:1/-1}
+.art{width:100%;max-width:130px;justify-self:end}
+.ov{position:fixed;inset:0;background:rgba(5,20,20,.65);display:grid;place-items:center;padding:1rem;z-index:50}
+.ov[hidden],.alert[hidden],.call[hidden]{display:none}
+.panel{background:var(--surface);border-radius:16px;padding:1.3rem;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+.alert{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--surface);border-bottom:4px solid var(--teal);padding:.8rem 1rem;padding-top:calc(.8rem + env(safe-area-inset-top,0px));box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.call{display:block;text-align:center;text-decoration:none;font:700 1.2rem "Atkinson Hyperlegible",sans-serif;background:#C62828;color:#fff;border-radius:12px;padding:1rem;margin:.5rem 0}
+.call.s{background:var(--teal);color:var(--on)}
+.sosb{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:#C62828;color:#fff;font:700 1rem "Bricolage Grotesque",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem}
+.chips button,.acts button{font:inherit;font-size:.9rem;padding:.45rem .8rem;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.scale{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#d64550,#f0b429,#2e9e5b);margin:.7rem 0}
+.scale i{position:absolute;top:-5px;width:5px;height:24px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;max-width:340px}
+.card2{aspect-ratio:1;font-size:1.8rem;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.card2.up{background:var(--surface)}
+.disc{display:block;margin-top:.7rem;font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:.5rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top hero"><div><h1>Health<span>Mate</span></h1><p id="hi">Hello</p><p class="note" style="margin:.2rem 0 0">Created by Persis</p><button class="btn alt" id="pEdit" type="button" style="margin-top:.6rem;min-height:40px;padding:.4rem 1rem">Edit profile</button></div><svg class="art" viewBox="0 0 160 140" aria-hidden="true"><circle cx="82" cy="72" r="60" fill="var(--soft)"/><path d="M82 112C34 80 46 42 72 48c8 2 10 8 10 10 0-2 2-8 10-10 26-6 38 32-10 64z" fill="var(--pulse)"/><path d="M46 78h22l8-16 10 30 8-18 6 4h16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 24v18M11 33h18M138 14v14M131 21h14" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/></svg>
+<p class="sos">HealthMate gives general information, not a diagnosis. In an emergency, call your local emergency number.</p></header>
+<nav class="tabs" id="tabs" aria-label="Sections">
+<button data-t="reports">Reports</button><button data-t="symptoms">Symptoms</button><button data-t="max">Ask Max</button><button data-t="care">Water and meds</button><button data-t="vitals">Vitals</button><button data-t="diet">Diet</button><button data-t="hospitals">Hospitals</button><button data-t="relax">Relax</button>
+</nav>
+<main>
+<section class="pane" id="reports">
+<h2>Test reports</h2>
+<p class="lede">Upload a photo of each report. HealthMate explains it, then compares it with your earlier reports to show whether you’re improving.</p>
+<div class="card">
+<label for="rCond">Condition you’re tracking (optional)</label><input id="rCond" placeholder="For example: cancer treatment, diabetes">
+<label for="rFile">Report photos</label><input id="rFile" type="file" accept="image/*" multiple>
+<label for="rTxt">Or paste the values</label><textarea id="rTxt" placeholder="Hemoglobin 11.2 g/dL, WBC 5.6 …"></textarea>
+<button class="btn" id="rGo">Analyse report</button>
+<div class="out" id="rOut" aria-live="polite"></div>
+</div>
+<div class="card"><h3>Your progress timeline</h3><div id="rHist"></div></div>
+</section>
+
+<section class="pane" id="symptoms" hidden>
+<h2>Symptom check</h2>
+<p class="lede">Describe how you feel. You’ll get an urgency level, self-care steps and common over-the-counter options.</p>
+<div class="card">
+<label for="sTxt">Your symptoms</label><textarea id="sTxt" placeholder="Fever and sore throat since yesterday, mild headache …"></textarea>
+<div class="grid"><div><label for="sAge">Age</label><input id="sAge" type="number" min="0" max="120"></div>
+<div><label for="sDur">How long?</label><input id="sDur" placeholder="2 days"></div></div>
+<label for="sNote">Allergies, pregnancy, current medicines (optional)</label><input id="sNote">
+<button class="btn" id="sGo">Check symptoms</button>
+<div class="out" id="sOut" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="pane" id="max" hidden>
+<h2>Ask Max</h2>
+<p class="lede">Max is your health assistant. Ask about symptoms, medicines, sleep, exercise or anything on your reports.</p>
+<div class="card"><div class="chips"><button data-q="I’m feeling upset today.">I feel upset</button><button data-q="Tell me a short, hopeful story.">Tell me a story</button><button data-q="I don’t want to take my pills today.">I don’t want my pills</button><button data-q="I’m tired of my treatment. Motivate me.">Motivate me</button></div><div class="chat" id="mChat" aria-live="polite"></div>
+<form class="row" id="mForm"><input id="mIn" placeholder="Ask Max a question" aria-label="Message to Max"><button class="btn" id="mBtn">Send</button></form></div>
+</section>
+
+<section class="pane" id="vitals" hidden>
+<h2>Vitals and fitness</h2>
+<p class="lede">Log readings and see what they mean. Blood pressure needs a cuff, so type in the numbers it shows.</p>
+<div class="card"><h3>Blood pressure</h3>
+<div class="grid"><div><label for="bpS">Top (systolic)</label><input id="bpS" type="number"></div><div><label for="bpD">Bottom (diastolic)</label><input id="bpD" type="number"></div><div><label for="bpP">Pulse</label><input id="bpP" type="number"></div></div>
+<button class="btn" id="bpGo">Save reading</button><div id="bpRes" class="out" aria-live="polite"></div><div id="bpHist"></div></div>
+<div class="card"><h3>Heart rate</h3>
+<p class="note" style="margin-top:0">Rest your fingers on your wrist. Press Start, then tap the button at every beat for 15 seconds.</p>
+<button class="btn alt" id="hrStart">Start 15 second count</button>
+<button class="btn tap" id="hrTap" hidden>Tap each beat</button>
+<div id="hrRes" class="out" aria-live="polite"></div></div>
+<div class='card'><h3>BMI calculator</h3><div class='grid'><div><label for='bmH'>Height (cm)</label><input id='bmH' type='number' min='50' max='250'></div><div><label for='bmW'>Weight (kg)</label><input id='bmW' type='number' min='3' max='300'></div></div><button class='btn' id='bmGo'>Calculate BMI</button><div class='out' id='bmOut' aria-live='polite'></div></div><div class="card"><h3>Steps today</h3>
+<div class="big" id="stN">0</div><div class="bar"><i id="stBar"></i></div><div class="note" style="margin:0">Goal: 8,000 steps</div>
+<div class="grid" style="margin-top:.6rem"><button class="btn alt" data-add="500">+500</button><button class="btn alt" data-add="1000">+1,000</button><button class="btn alt" id="stMo">Count with phone motion</button></div>
+<p class="note">Motion counting is approximate. Keep the phone in your pocket and this page open.</p></div>
+</section>
+
+<section class="pane" id="diet" hidden>
+<h2>Diet coach</h2>
+<p class="lede">Tell me what you ate, for example “pizza”. I’ll ask a few questions, then estimate calories, protein, fat and carbs.</p>
+<div class="card"><h3>Eaten today</h3><div id="dScore" class="out" style="display:block;margin:0 0 .8rem"></div><div class="grid" id="dTot"></div><p class="note">Estimates only. They add up automatically as you log meals.</p></div>
+<div class="card"><div class="chat" id="dChat" aria-live="polite"></div>
+<form class="row" id="dForm"><input id="dIn" placeholder="What did you eat?" aria-label="Food eaten"><button class="btn" id="dBtn">Send</button></form></div>
+</section>
+<section class="pane" id="care" hidden><h2>Water and medicines</h2><p class="lede">Reminders ring while this page is open, so keep the tab open.</p>
+<div class="card"><h3>Water</h3><div class="big"><span id="wN">0</span> <small class="note">ml today</small></div><div class="bar"><i id="wBar"></i></div><div class="note" id="wMsg" style="margin:0"></div>
+<div class="grid" style="margin-top:.6rem"><button class="btn alt" data-w="150">+150</button><button class="btn alt" data-w="250">+250</button><button class="btn alt" data-w="500">+500</button><button class="btn alt" data-w="-250">Undo 250</button></div>
+<label for="wGoal">Daily goal (ml)</label><input id="wGoal" type="number" min="500" max="6000" step="100">
+<label><input type="checkbox" id="wRem" style="width:auto;min-height:0"> Remind me every hour</label></div>
+<div class="card"><h3>Medicines</h3><div id="mList"></div>
+<label for="mName">Medicine name</label><input id="mName"><div class="grid"><div><label for="mTime">Time</label><input id="mTime" type="time"></div><div><label for="mNote">Note (optional)</label><input id="mNote" placeholder="After food"></div></div>
+<button class="btn" id="mAdd">Add medicine</button> <button class="btn alt" id="nBtn">Allow notifications</button>
+<p class="note" id="mMsg">Never double a dose to catch up. Ask a pharmacist about missed doses.</p></div></section>
+<section class="pane" id="hospitals" hidden><h2>Find a hospital</h2><p class="lede">Tell me where you are and what is happening. I’ll suggest suitable places.</p>
+<div class="card"><button class="btn" style="background:#C62828;color:#fff;margin-top:0" id="hSos">Emergency? Call now</button></div>
+<div class="card"><label for="hLoc">Your location</label><div class="row"><input id="hLoc" placeholder="Area, city"><button class="btn alt" id="hGeo" type="button">Use mine</button></div><p class="note" id="hMsg"></p>
+<label for="hSit">What is the problem?</label><input id="hSit" placeholder="Broken arm, child with high fever…">
+<div class="grid"><div><label for="hBud">Budget</label><select id="hBud"><option>No limit</option><option>Low or free</option><option>Medium</option></select></div><div><label for="hIns">Insurance or scheme</label><input id="hIns" placeholder="Optional"></div></div>
+<button class="btn" id="hGo">Recommend hospitals</button> <a class="btn alt" id="hMap" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=hospital+near+me" style="text-decoration:none;display:inline-block">Open map</a><div class="out" id="hOut" aria-live="polite"></div></div></section>
+<section class="pane" id="relax" hidden><h2>Relax</h2><p class="lede">Calm sounds and a quick game. I’ll remind you to take breaks.</p>
+<div class="card"><h3>Music</h3><div class="grid"><button class="btn alt" data-snd="pad">Calm</button><button class="btn alt" data-snd="rain">Rain</button><button class="btn alt" data-snd="ocean">Ocean</button><button class="btn alt" id="sndX">Stop</button></div>
+<label for="yt">Want other music? Type what you like</label><div class="row"><input id="yt" placeholder="Soft piano, lo-fi, bhajans…"><a class="btn" id="ytGo" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=relaxing+music" style="text-decoration:none;display:inline-flex;align-items:center;margin:0">Search</a></div>
+<p class="note" id="lisS"></p></div>
+<div class="card"><h3>Memory match</h3><div class="mg" id="mg"></div><p class="note" id="mgS"></p><button class="btn alt" id="mgN">New game</button></div></section>
+</main>
+<footer>HealthMate stores your history only in this browser. AI answers can be wrong. Always confirm medicines and test results with a doctor or pharmacist.</footer>
+</div>
+<div class="alert" id="al" hidden role="alert"><div id="alT"></div><div class="acts" id="alB" style="margin-top:.5rem"></div></div>
+<button class="sosb" id="sosB" aria-label="Emergency calls">SOS</button>
+<div class="ov" id="ob" hidden role="dialog" aria-modal="true" aria-label="Welcome"><div class="panel"><h2>Welcome to HealthMate</h2><p class="lede">Tell me about you so I can help better. Everything is optional.</p><label for="oN">Your name</label><input id="oN" autocomplete="given-name"><label for="oA">Your age</label><input id="oA" type="number" min="0" max="120"><label for="oC">Emergency contact phone</label><input id="oC" type="tel"><p class="note" id="oMsg" role="alert"></p><button class="btn" id="oGo">Continue</button> <button class="btn alt" id="oSkip">Skip</button></div></div>
+<div class="ov" id="sos" hidden role="dialog" aria-modal="true" aria-label="Emergency calls"><div class="panel"><h2>Emergency</h2><p class="note" style="margin-top:0">Tap a number to call right now.</p><label for="sosC">Country</label><select id="sosC"></select><div id="sosL"></div><a class="call s" id="sosK" hidden>Call my emergency contact</a><button class="btn alt" id="sosH">Find hospitals</button> <button class="btn alt" id="sosX">Close</button></div></div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var store={get:function(k,d){try{var v=JSON.parse(localStorage.getItem("hm-"+k));return v==null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem("hm-"+k,JSON.stringify(v))}catch(e){}}};
+var today=new Date().toLocaleDateString("en-CA"),sample=null;
+(async function(){try{sample=await claude.use("sample")}catch(e){}})();
+var BRIEF=" Reply format: plain text, no markdown symbols. Start with the conclusion in at most 5 short lines, then only the essential steps (max 5, one line each). Keep the whole answer under 110 words, in simple words, with no filler.";
+var prof=store.get("prof",null),ac=null,lis=0,lisN=1,wNext=Date.now()+36e5,fired={},snz={};
+function ctx(){var p=prof||{},s="";if(p.n)s+=" The user’s name is "+p.n+".";if(p.a){var g=p.a<13?"a child":p.a<18?"a teenager":p.a<60?"an adult":"an older adult";s+=" They are "+p.a+" years old ("+g+"), so use simple words and advice suited to that age."}return s}
+function D(el){var s=document.createElement("span");s.className="disc";s.textContent="I’m just an AI. Please see a real doctor to be sure.";el.appendChild(s)}
+/* Emergency */
+var NUMS={"India":[["112","All emergencies"],["108","Ambulance"],["102","Mother and child ambulance"],["100","Police"],["14416","Mental health helpline"]],"United States":[["911","All emergencies"],["988","Suicide and crisis line"]],"United Kingdom":[["999","All emergencies"],["111","NHS non-emergency"]],"Europe":[["112","All emergencies"]],"Australia":[["000","All emergencies"]]};
+function renderSos(){var c=$("#sosC").value||"India",l=$("#sosL");l.textContent="";(NUMS[c]||NUMS.India).forEach(function(n,i){var a=document.createElement("a");a.className="call"+(i?" s":"");a.href="tel:"+n[0];a.textContent="Call "+n[0]+" · "+n[1];l.appendChild(a)});var ph=((prof&&prof.c)||"").replace(/[^0-9+]/g,""),k=$("#sosK");k.hidden=!ph;if(ph)k.href="tel:"+ph}
+function sos(o){$("#sos").hidden=!o;if(o)renderSos()}
+function emerg(t){if(/chest pain|can.?t breathe|cannot breathe|trouble breathing|not breathing|unconscious|stroke|seizure|heavy bleeding|overdose|poison|suicid|kill myself|heart attack|choking|emergency/i.test(t||""))sos(true)}
+var sel=$("#sosC");Object.keys(NUMS).forEach(function(k){var o=document.createElement("option");o.textContent=k;sel.appendChild(o)});sel.value=store.get("ctry","India");sel.onchange=function(){store.set("ctry",sel.value);renderSos()};
+$("#sosB").onclick=function(){sos(true)};$("#hSos").onclick=function(){sos(true)};$("#sosX").onclick=function(){sos(false)};$("#sosH").onclick=function(){sos(false);location.hash="hospitals"};
+/* Profile */
+function applyP(){$("#hi").textContent=prof&&prof.n?"Hello, "+prof.n:"Hello"}
+function openOb(){$("#oN").value=(prof&&prof.n)||"";$("#oA").value=(prof&&prof.a)||"";$("#oC").value=(prof&&prof.c)||"";$("#oMsg").textContent="";$("#ob").hidden=false}
+$("#pEdit").onclick=openOb;
+$("#oSkip").onclick=function(){if(!prof){prof={};store.set("prof",prof)}$("#ob").hidden=true;applyP()};
+$("#oGo").onclick=function(){var raw=$("#oA").value,a=parseInt(raw,10)||0;if(raw&&a<4){$("#oMsg").textContent="HealthMate isn’t made for children under 4. Please ask a parent to take them to a paediatrician.";return}
+prof={n:$("#oN").value.trim().slice(0,40),a:a,c:$("#oC").value.trim().slice(0,20)};store.set("prof",prof);$("#ob").hidden=true;applyP()};
+if(!prof)openOb();else applyP();
+/* Alerts */
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch(e){}}
+function ring(text,acts){$("#alT").textContent=text;var b=$("#alB");b.textContent="";acts.concat([["Dismiss",function(){}]]).forEach(function(a){var x=document.createElement("button");x.textContent=a[0];x.onclick=function(){a[1]();$("#al").hidden=true};b.appendChild(x)});$("#al").hidden=false;beep();try{if(window.Notification&&Notification.permission==="granted")new Notification("HealthMate",{body:text})}catch(e){}}
+$("#nBtn").onclick=function(){try{Notification.requestPermission()}catch(e){}};
+/* Water */
+var water=store.get("water-"+today,0);
+function renderW(){var g=+$("#wGoal").value||2000;$("#wN").textContent=water;$("#wBar").style.width=Math.min(100,water/g*100)+"%";$("#wMsg").textContent=water>=g?"Goal reached. Great job!":(g-water)+" ml to go."}
+function addW(n){water=Math.max(0,water+n);store.set("water-"+today,water);wNext=Date.now()+36e5;renderW()}
+$$("[data-w]").forEach(function(b){b.onclick=function(){addW(+b.dataset.w)}});
+$("#wGoal").value=store.get("wgoal",2000);$("#wGoal").onchange=function(){store.set("wgoal",+$("#wGoal").value||2000);renderW()};renderW();
+/* Medicines */
+var meds=store.get("meds",[]),mlog=store.get("mlog-"+today,{});
+function saveM(){store.set("meds",meds);store.set("mlog-"+today,mlog)}
+function medAct(m,k){if(k==="t"){mlog[m.id]="taken";delete snz[m.id]}else if(k==="s"){snz[m.id]=Date.now()+6e5}else if(k==="n"){snz[m.id]=Date.now()+36e5;setTimeout(function(){ring("Okay, I’ll remind you in 1 hour. Please refill soon. Don’t double the next dose: ask a pharmacist what to do about a late dose.",[])},50)}else{meds=meds.filter(function(x){return x.id!==m.id})}saveM();renderM()}
+function renderM(){var b=$("#mList");b.textContent="";if(!meds.length){b.textContent="No medicines added yet.";return}
+meds.slice().sort(function(a,c){return a.t<c.t?-1:1}).forEach(function(m){var d=document.createElement("div");d.className="item";var l=document.createElement("div");l.textContent=m.t+" · "+m.n;var s=document.createElement("small");s.textContent=(m.o?m.o+" · ":"")+(mlog[m.id]==="taken"?"Taken today":snz[m.id]?"Snoozed":"Not taken yet");l.appendChild(s);d.appendChild(l);var a=document.createElement("div");a.className="acts";
+[["Taken","t"],["Snooze 10 min","s"],["Don’t have it","n"],["Remove","r"]].forEach(function(x){var k=document.createElement("button");k.textContent=x[0];k.onclick=function(){medAct(m,x[1])};a.appendChild(k)});d.appendChild(a);b.appendChild(d)})}
+renderM();
+$("#mAdd").onclick=function(){var n=$("#mName").value.trim(),t=$("#mTime").value;if(!n||!t){$("#mMsg").textContent="Enter the medicine name and the time.";return}meds.push({id:Date.now()+"",n:n.slice(0,60),t:t,o:$("#mNote").value.trim().slice(0,60)});$("#mName").value=$("#mNote").value="";$("#mMsg").textContent="Never double a dose to catch up. Ask a pharmacist about missed doses.";saveM();renderM()};
+/* Music */
+var nodes=[];
+function stopSnd(){nodes.forEach(function(n){try{n.stop?n.stop():n.disconnect()}catch(e){}});nodes=[]}
+function startLis(){if(!lis){lis=Date.now();lisN=1}$("#lisS").textContent="Listening timer is on. You’ll get a break reminder every 30 minutes."}
+function stopAll(){stopSnd();lis=0;$("#lisS").textContent=""}
+function playSnd(k){stopSnd();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();var g=ac.createGain();g.gain.value=.25;g.connect(ac.destination);nodes.push(g);
+if(k==="pad"){[220,277.18,329.63,440].forEach(function(f,i){var o=ac.createOscillator(),og=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.frequency.value=f;og.gain.value=.12;l.frequency.value=.07+i*.03;lg.gain.value=.08;l.connect(lg);lg.connect(og.gain);o.connect(og);og.connect(g);o.start();l.start();nodes.push(o,l)})}
+else{var buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;var s=ac.createBufferSource();s.buffer=buf;s.loop=true;var f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=k==="rain"?3500:500;var og=ac.createGain();og.gain.value=k==="rain"?.5:.7;s.connect(f);f.connect(og);og.connect(g);if(k==="ocean"){var l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=.1;lg.gain.value=.4;l.connect(lg);lg.connect(og.gain);l.start();nodes.push(l)}s.start();nodes.push(s)}
+startLis()}catch(e){$("#lisS").textContent="Sound isn’t available here."}}
+$$("[data-snd]").forEach(function(b){b.onclick=function(){playSnd(b.dataset.snd)}});$("#sndX").onclick=stopAll;
+$("#yt").oninput=function(){$("#ytGo").href="https://www.youtube.com/results?search_query="+encodeURIComponent(this.value||"relaxing music")};$("#ytGo").addEventListener("click",startLis);
+/* Game */
+var first=null,lock=false,pairs=0,moves=0;
+function newG(){var e=["🍎","🥦","💧","🏃","😴","🧘"],a=e.concat(e).sort(function(){return Math.random()-.5}),g=$("#mg");g.textContent="";first=null;lock=false;pairs=0;moves=0;$("#mgS").textContent="Find all 6 pairs.";
+a.forEach(function(v){var b=document.createElement("button");b.className="card2";b.setAttribute("aria-label","Hidden card");b.textContent="?";b.onclick=function(){if(lock||b.disabled||b===first)return;b.textContent=v;b.classList.add("up");if(!first){first=b;return}moves++;if(first.textContent===v){first.disabled=b.disabled=true;first=null;pairs++;if(pairs===6)$("#mgS").textContent="Done in "+moves+" moves. Well played!"}else{lock=true;var f=first;first=null;setTimeout(function(){f.textContent=b.textContent="?";f.classList.remove("up");b.classList.remove("up");lock=false},700)}};g.appendChild(b)})}
+$("#mgN").onclick=newG;newG();
+/* Reminder loop */
+setInterval(function(){var n=new Date(),hm=("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2);
+meds.forEach(function(m){if(mlog[m.id]==="taken")return;var due=false;if(snz[m.id]){if(Date.now()>=snz[m.id]){delete snz[m.id];due=true}}else if(!fired[m.id]&&m.t<=hm){fired[m.id]=1;due=true}
+if(due)ring("Time for "+m.n+(m.o?" ("+m.o+")":""),[["Taken",function(){medAct(m,"t")}],["Snooze 10 min",function(){medAct(m,"s")}],["Don’t have it",function(){medAct(m,"n")}]])});
+if($("#wRem").checked&&Date.now()>=wNext){wNext=Date.now()+36e5;ring("Time to drink some water.",[["Drank 250 ml",function(){addW(250)}]])}
+if(lis&&Date.now()-lis>=lisN*18e5){var mm=lisN*30;lisN++;ring("You’ve been listening for "+mm+" minutes. Take a short break, stretch and drink water.",[["Stop music",stopAll],["Keep listening",function(){}]])}},20000);
+/* Max chips */
+$$("[data-q]").forEach(function(b){b.onclick=function(){$("#mIn").value=b.dataset.q;$("#mForm").dispatchEvent(new Event("submit",{cancelable:true}))}});
+/* Hospitals */
+function mapL(){$("#hMap").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hospital near "+($("#hLoc").value.trim()||"me"))}
+$("#hLoc").oninput=mapL;
+$("#hGeo").onclick=function(){var m=$("#hMsg");if(!navigator.geolocation){m.textContent="Location isn’t available here. Type your area instead.";return}navigator.geolocation.getCurrentPosition(function(p){$("#hLoc").value=p.coords.latitude.toFixed(4)+", "+p.coords.longitude.toFixed(4);mapL();m.textContent=""},function(){m.textContent="Couldn’t get your location. Type your area instead."},{timeout:8000})};
+$("#hGo").onclick=async function(){var out=$("#hOut"),loc=$("#hLoc").value.trim(),sit=$("#hSit").value.trim();if(!loc||!sit){out.textContent="Add your location and the problem first.";return}emerg(sit);
+var p="You help a patient choose a hospital. Location: "+loc+". Problem: "+sit+". Budget: "+$("#hBud").value+". Insurance or scheme: "+($("#hIns").value||"none stated")+"."+ctx()+" Search the web and recommend the 3 best matching hospitals or clinics near that location, considering the condition, budget, distance, likely availability and eligibility for the scheme. Give the best choice first in one line, then for each: name, why it fits, rough distance. Say to phone ahead to confirm beds, doctors and costs. If it sounds like an emergency, say to call the emergency number first."+BRIEF;
+var o={modelTier:"complex"};try{if((await sample.limits()).webSearch)o.webSearch=true}catch(e){}
+$("#hGo").disabled=true;var t=await ai(p,out,o);$("#hGo").disabled=false;if(!t)return;out.textContent=t;
+(ai.src||[]).slice(0,3).forEach(function(s){if(/^https:\/\//.test(s.url)){var a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener";a.textContent=s.title||s.url;a.style.display="block";out.appendChild(a)}});D(out)};
+/* Diet score */
+function scoreBar(s){var e=$("#dScore");e.textContent="";if(!s||!s.length){e.textContent="Log a meal to see today’s score.";return}var a=s.reduce(function(x,y){return x+y},0)/s.length,l=document.createElement("div");l.textContent="Today: "+a.toFixed(1)+" out of 10 "+(a>=7?"(healthy)":a>=4?"(average)":"(unhealthy)");var b=document.createElement("div");b.className="scale";var m=document.createElement("i");m.style.left=Math.max(0,Math.min(100,(a-1)/9*100))+"%";b.appendChild(m);e.appendChild(l);e.appendChild(b)}
+
+function show(){var id=(location.hash||"#reports").slice(1);if(!$$(".pane").some(function(p){return p.id===id}))id="reports";
+$$(".pane").forEach(function(p){p.hidden=p.id!==id});$$("#tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===id)})}
+$$("#tabs button").forEach(function(b){b.onclick=function(){location.hash=b.dataset.t}});addEventListener("hashchange",show);show();
+
+async function ai(input,out,opts){
+if(!sample){out.textContent="AI isn’t available in this view yet. Open this page in claude.ai, wait a moment and try again.";return null}
+out.textContent="Thinking…";
+try{var o=Object.assign({cache:false,onText:function(t){out.textContent=t.text}},opts||{});var r=await sample(input,o);ai.src=r.sources||[];return r.text}
+catch(e){out.textContent=e&&e.code==="not_granted"?"AI access was declined, so this feature can’t run.":e&&e.code==="rate_limited"?"Too many requests. Please wait a minute and try again.":"Something went wrong. Please try again.";return null}}
+function badge(t,c){var s=document.createElement("span");s.className="badge "+c;s.textContent=t;return s}
+function item(a,b,bg){var d=document.createElement("div");d.className="item";var l=document.createElement("div");l.textContent=a;var s=document.createElement("small");s.textContent=b;l.appendChild(s);d.appendChild(l);if(bg)d.appendChild(bg);return d}
+
+/* Reports */
+function renderR(){var h=store.get("reports",[]),box=$("#rHist");box.textContent="";
+if(!h.length){box.textContent="No reports yet. Your first analysis will appear here.";return}
+h.slice().reverse().forEach(function(r){var m={improved:["Improved","good"],worse:["Worse","bad"],stable:["Stable","warn"],mixed:["Mixed","warn"],first:["Baseline","warn"]}[r.t]||["Saved","warn"];
+box.appendChild(item(r.d+(r.c?" · "+r.c:""),r.s,badge(m[0],m[1])))})}
+renderR();
+$("#rGo").onclick=async function(){
+var files=Array.prototype.slice.call($("#rFile").files,0,4),txt=$("#rTxt").value.trim(),out=$("#rOut"),cond=$("#rCond").value.trim();
+if(!files.length&&!txt){out.textContent="Add a report photo or paste the values first.";return}
+var hist=store.get("reports",[]).slice(-6).map(function(h){return"["+h.d+"] "+h.s}).join("\n")||"None";
+var p="You are the report analyst inside HealthMate. Explain the test report in plain language: give the conclusion first, then only the abnormal or important values (value, normal range, high or low, what it may mean). Condition being tracked: "+(cond||"not stated")+".\nPrevious reports, oldest first:\n"+hist+"\nIf previous reports exist, compare the new one with them and say clearly whether the person has improved, got worse or stayed stable since the last report, naming the values that changed. "+BRIEF+ctx()+" The first line must be exactly one of: TREND: first / TREND: improved / TREND: worse / TREND: stable / TREND: mixed. Add a final line starting SUMMARY: with the key values in under 40 words. Remind them a doctor must interpret results.\n\nReport values typed by the user: "+(txt||"none");
+var opts={modelTier:"complex"};
+if(files.length){try{if((await sample.limits()).images)opts.images=files}catch(e){}}
+$("#rGo").disabled=true;var t=await ai(p,out,opts);$("#rGo").disabled=false;if(!t)return;
+var tr=(t.match(/TREND:\s*(first|improved|worse|stable|mixed)/i)||[])[1],sm=(t.match(/SUMMARY:\s*(.+)/i)||[])[1]||"Report analysed";
+out.textContent=t.replace(/^\s*TREND:.*\n?/i,"").trim();
+D(out);var h=store.get("reports",[]);h.push({d:today,t:(tr||"first").toLowerCase(),s:sm.slice(0,220),c:cond});store.set("reports",h.slice(-20));renderR()};
+
+/* Symptoms */
+$("#sGo").onclick=async function(){var out=$("#sOut"),s=$("#sTxt").value.trim();if(!s){out.textContent="Describe your symptoms first.";return}emerg(s);
+var p="You are the symptom guide inside HealthMate. This is general information, not a diagnosis.\nSymptoms: "+s+"\nAge: "+($("#sAge").value||"not given")+"\nDuration: "+($("#sDur").value||"not given")+"\nAllergies, pregnancy, medicines: "+($("#sNote").value||"none given")+"\n\nThe first line must be exactly one of: URGENCY: emergency / URGENCY: see a doctor soon / URGENCY: self-care is likely fine. If emergency, tell them to call their local emergency number now and give no medicines. Otherwise give: possible common causes (not a diagnosis); self-care steps; common over-the-counter options by generic name only, with no doses, and say to follow the label and ask a pharmacist, especially about allergies, pregnancy, age and other medicines; warning signs that mean they should seek care; when to contact a clinic. "+BRIEF+ctx()+"";
+$("#sGo").disabled=true;var t=await ai(p,out,{modelTier:"complex"});$("#sGo").disabled=false;if(!t)return;
+var u=(t.match(/URGENCY:\s*(.+)/i)||[""])[0];var body=t.replace(/^\s*URGENCY:.*\n?/i,"").trim();
+var c=/emergency/i.test(u)?"bad":/doctor/i.test(u)?"warn":"good";if(c==="bad")sos(true);out.textContent="";
+var b=badge(u.replace(/URGENCY:\s*/i,"")||"Guidance",c);out.appendChild(b);setTimeout(function(){D(out)},0);out.appendChild(document.createTextNode("\n\n"+body))};
+
+/* Chats */
+function chat(cfg){var box=$(cfg.box),form=$(cfg.form),inp=$(cfg.input),btn=$(cfg.btn),hist=store.get(cfg.key,[]);
+function add(r,t){var d=document.createElement("div");d.className="msg "+(r==="user"?"u":"m");d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
+if(!hist.length||hist[0].d!==today&&cfg.daily){hist=[];hist.push({role:"assistant",content:cfg.hello,d:today})}
+hist.forEach(function(m){add(m.role,m.content)});
+form.onsubmit=async function(e){e.preventDefault();var q=inp.value.trim();if(!q)return;inp.value="";emerg(q);add("user",q);hist.push({role:"user",content:q,d:today});
+var el=add("assistant","");btn.disabled=true;
+var msgs=hist.slice(-14).map(function(m){return{role:m.role,content:m.content}});
+while(msgs.length&&msgs[0].role!=="user")msgs.shift();msgs[0]={role:"user",content:cfg.persona+" "+BRIEF+ctx()+"\n\n"+msgs[0].content};
+var t=await ai(msgs,el,{modelTier:"complex"});btn.disabled=false;
+if(t){var clean=cfg.after?cfg.after(t):t;el.textContent=clean;D(el);hist.push({role:"assistant",content:clean,d:today});store.set(cfg.key,hist.slice(-40))}
+else{hist.pop()}
+box.scrollTop=box.scrollHeight}}
+chat({box:"#mChat",form:"#mForm",input:"#mIn",btn:"#mBtn",key:"max",hello:"Hi, I’m Max. Ask me anything about your health, reports or habits.",persona:"You are Max, the friendly health assistant inside the HealthMate app. Give clear, practical, evidence-based general health information. Never claim to diagnose. For anything serious, say to contact a doctor or emergency services. If the person is upset, tired of treatment, scared or does not want to take their medicine, be warm first, then offer short encouragement or a very short hopeful story (under 100 words), and gently encourage them to talk to their doctor before changing any treatment. If they mention wanting to harm themselves, urge them to contact emergency services or a crisis line now."});
+
+/* Diet */
+function tot(){return store.get("diet-"+today,{k:0,p:0,f:0,c:0})}
+function renderD(){var t=tot(),g=$("#dTot");scoreBar(t.s);g.textContent="";[["Calories",t.k,"kcal"],["Protein",t.p,"g"],["Fat",t.f,"g"],["Carbs",t.c,"g"]].forEach(function(x){var d=document.createElement("div");var n=document.createElement("div");n.className="big";n.style.fontSize="1.8rem";n.textContent=x[1];var l=document.createElement("small");l.className="note";l.textContent=x[0]+" ("+x[2]+")";d.appendChild(n);d.appendChild(l);g.appendChild(d)})}
+renderD();
+chat({box:"#dChat",form:"#dForm",input:"#dIn",btn:"#dBtn",key:"diet-chat",daily:true,hello:"What did you eat? Tell me the food and I’ll ask what I need to know.",
+persona:"You are the diet coach inside HealthMate. When the person names a food and key details are missing, ask up to 4 short questions together (for example veg or non-veg, which ingredients or toppings, portion size or count, how it was cooked) and wait for the answer. Once you have enough, estimate for the portion eaten: calories, protein, fat and carbs in grams. Start with one line: a healthiness score from 1 (very unhealthy) to 10 (very healthy) and a verdict. Then the numbers and at most 2 improvements. Say these are estimates. After the analysis add a final line exactly like: TOTAL: kcal=450;protein=20;fat=15;carbs=55;score=7 with integers for this meal. Never add that line when you are only asking questions. Plain text only, no markdown symbols.",
+after:function(t){var sc=t.match(/score=([0-9]+)/i);if(sc){var d0=tot();d0.s=d0.s||[];d0.s.push(+sc[1]);store.set("diet-"+today,d0)}var m=t.match(/TOTAL:\s*kcal=(\d+);\s*protein=(\d+);\s*fat=(\d+);\s*carbs=(\d+)/i);
+if(m){var d=tot();d.k+=+m[1];d.p+=+m[2];d.f+=+m[3];d.c+=+m[4];store.set("diet-"+today,d);renderD()}
+return t.replace(/\n?\s*TOTAL:.*$/im,"").trim()}});
+
+/* Vitals */
+function bpCat(s,d){if(s>180||d>120)return["Crisis range. Seek medical care now.","bad"];if(s<90||d<60)return["Low. See a doctor if you feel dizzy or faint.","warn"];if(s>=140||d>=90)return["High (stage 2)","bad"];if(s>=130||d>=80)return["High (stage 1)","warn"];if(s>=120)return["Elevated","warn"];return["Normal","good"]}
+function renderBP(){var h=store.get("bp",[]),b=$("#bpHist");b.textContent="";h.slice(-5).reverse().forEach(function(r){var c=bpCat(r.s,r.d);b.appendChild(item(r.s+"/"+r.d+" mmHg"+(r.p?" · pulse "+r.p:""),r.t,badge(c[0].split(".")[0],c[1])))})}
+renderBP();
+$("#bpGo").onclick=function(){var s=+$("#bpS").value,d=+$("#bpD").value,p=+$("#bpP").value,o=$("#bpRes");
+if(!(s>50&&s<300&&d>30&&d<200&&s>d)){o.textContent="Enter the top and bottom numbers shown on your cuff.";return}
+var c=bpCat(s,d);o.textContent="";o.appendChild(badge(c[0],c[1]));
+var h=store.get("bp",[]);h.push({s:s,d:d,p:p||0,t:today});store.set("bp",h.slice(-30));renderBP()};
+var taps=0,hrOn=false;
+$("#hrStart").onclick=function(){taps=0;hrOn=true;var t=$("#hrTap"),o=$("#hrRes"),left=15;t.hidden=false;t.textContent="Tap each beat";o.textContent="15 seconds left";$("#hrStart").disabled=true;
+var iv=setInterval(function(){left--;o.textContent=left+" seconds left";if(left<=0){clearInterval(iv);hrOn=false;t.hidden=true;$("#hrStart").disabled=false;var bpm=taps*4;o.textContent="";
+if(taps<8){o.textContent="Too few beats counted. Try again.";return}
+var c=bpm<60?["Low","warn"]:bpm<=100?["Normal","good"]:["High","warn"];o.appendChild(badge(bpm+" beats per minute: "+c[0],c[1]));o.appendChild(document.createTextNode("\nResting adults are usually 60 to 100. Fit people can be lower."))}},1000)};
+$("#hrTap").onclick=function(){if(hrOn)taps++};
+$('#bmGo').onclick=function(){var h=+$('#bmH').value/100,w=+$('#bmW').value,o=$('#bmOut');o.textContent='';if(!(h>0.5&&h<2.5&&w>3&&w<300)){o.textContent='Enter your height in cm and your weight in kg.';return}var b=w/(h*h),a=prof&&prof.a,t=document.createElement('div');if(a&&a<20){o.appendChild(badge('BMI '+b.toFixed(1),'warn'));t.textContent='Under 20, BMI is judged on age and sex charts. Ask a doctor to check it.';o.appendChild(t);return}var c=b<18.5?['Underweight','warn']:b<25?['Healthy range','good']:b<30?['Overweight','warn']:['Obese range','bad'];o.appendChild(badge('BMI '+b.toFixed(1)+': '+c[0],c[1]));t.textContent='Healthy range is 18.5 to 24.9. Many Asian guidelines flag 23 or above as overweight. BMI is only a guide and ignores muscle and body fat, so ask a doctor for advice.';o.appendChild(t)};
+var steps=store.get("steps-"+today,0);
+function renderS(){$("#stN").textContent=steps.toLocaleString();$("#stBar").style.width=Math.min(100,steps/80)+"%"}renderS();
+function addSteps(n){steps+=n;store.set("steps-"+today,steps);renderS()}
+$$("[data-add]").forEach(function(b){b.onclick=function(){addSteps(+b.dataset.add)}});
+var mo=false,last=0,sm=9.8;
+function onMo(e){var a=e.accelerationIncludingGravity;if(!a)return;var m=Math.sqrt((a.x||0)*(a.x||0)+(a.y||0)*(a.y||0)+(a.z||0)*(a.z||0));sm=sm*.8+m*.2;var n=Date.now();if(m-sm>2.5&&n-last>320){last=n;addSteps(1)}}
+$("#stMo").onclick=async function(){var b=$("#stMo");
+if(mo){removeEventListener("devicemotion",onMo);mo=false;b.textContent="Count with phone motion";return}
+try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&(await DeviceMotionEvent.requestPermission())!=="granted"){b.textContent="Motion access denied";return}}catch(e){b.textContent="Motion not available";return}
+if(!window.DeviceMotionEvent){b.textContent="Motion not available";return}
+addEventListener("devicemotion",onMo);mo=true;b.textContent="Counting. Tap to stop"};
+})();
+</script>
+</body>
+</html>
