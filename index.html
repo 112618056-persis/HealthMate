@@ -338,6 +338,8 @@ try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&(await Dev
 if(!window.DeviceMotionEvent){b.textContent="Motion not available";return}
 addEventListener("devicemotion",onMo);mo=true;b.textContent="Counting. Tap to stop"};
 })();
-</script>
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};const SUPABASE_URL = "https://fgytejgrkoxourijjjsk.supabase.co/rest/v1/";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_uSVKFEpauB_Ez3R-WMllLg_9sd4ffPT";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
